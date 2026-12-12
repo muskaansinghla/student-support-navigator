@@ -273,9 +273,6 @@ git checkout main              # come back to the latest
 git revert <commit-id>         # undo one commit on main and keep history
 ```
 
-## Team
-
-Built for the ServiceNow hackathon by Muskaan Singhla, Krrish Singh and Harsha.
 
 ## License
 
