@@ -101,6 +101,7 @@ flowchart LR
 | Frontend | React 19, Vite, React Router |
 | Styling | Tailwind CSS 4, Motion for animations, lucide-react icons |
 | Backend | Supabase: Postgres, Auth, Row Level Security, SQL functions, Realtime |
+| Containers | Docker Compose: app served by nginx, plus Ollama |
 | AI | Ollama running `qwen2.5:3b` locally, output checked with Zod |
 | Charts | Recharts |
 | Tests and quality | Vitest, ESLint, Prettier, GitHub Actions |
@@ -109,68 +110,87 @@ There is no separate backend server. All writes go through SQL functions that ch
 
 ## Getting started
 
+There are two ways to run the project. **Option A runs everything on your own PC with Docker** and needs no accounts or keys. Option B uses a Supabase cloud project.
+
 ### Prerequisites
 
-| Tool | Version | Check with |
-| --- | --- | --- |
-| Node.js | 20.19 or newer | `node -v` |
-| Git | any recent | `git --version` |
-| Ollama | any recent (optional) | `ollama -v` |
-| Supabase account | free plan | [supabase.com](https://supabase.com) |
+| Tool | Version | Needed for | Check with |
+| --- | --- | --- | --- |
+| Git | any recent | both | `git --version` |
+| Node.js | 20.19 or newer | both | `node -v` |
+| Docker Desktop | any recent | Option A | `docker --version` |
+| Ollama | any recent | Option B only, optional | `ollama -v` |
 
-A GPU with 4 GB of memory runs `qwen2.5:3b` comfortably. Without a GPU the model still runs on the CPU, only slower.
+On Windows, Docker Desktop needs WSL 2. Restart the PC after installing it and keep Docker Desktop open while you work.
 
-### 1. Clone and install
+### Option A: everything local with Docker (recommended)
+
+Each person gets their own database, filled with the same demo data from this repo. No Supabase account and no keys to copy.
 
 ```bash
 git clone https://github.com/muskaansinghla/student-support-navigator.git
 cd student-support-navigator
 npm install
+npm run db:start
+npm run setup:local
+docker compose up --build
 ```
 
-### 2. Create the database
+| Step | What happens |
+| --- | --- |
+| `npm install` | Installs the packages, including the Supabase CLI |
+| `npm run db:start` | Starts Supabase in Docker and creates the tables from `supabase/migrations`. The first run downloads images and takes several minutes |
+| `npm run setup:local` | Writes `.env` with the local keys and creates the demo accounts |
+| `docker compose up --build` | Builds the app and starts it with Ollama. The first run downloads the `qwen2.5:3b` model (about 2 GB) |
 
-1. Create a new project on Supabase.
-2. Open **SQL Editor**, paste the whole of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+Open [http://localhost:5173](http://localhost:5173). AI suggestions start working once the model download finishes; until then the keyword fallback is used.
 
-### 3. Add your keys
-
-Copy `.env.example` to `.env` and fill in the values from **Project Settings → API Keys**:
+**NVIDIA GPU:** to let Ollama use the GPU, start with:
 
 ```bash
-cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 ```
+
+**Stop everything:** press `Ctrl+C`, then:
+
+```bash
+docker compose down
+npm run db:stop
+```
+
+Your data is kept. Next time, run `npm run db:start` and `docker compose up`.
+
+**Start over with fresh demo data:** `npm run db:reset`, then `npm run seed`.
+
+| Local service | Address |
+| --- | --- |
+| App | http://localhost:5173 |
+| Supabase Studio (database dashboard) | http://localhost:54323 |
+| Supabase API | http://localhost:54321 |
+| Postgres | `postgresql://postgres:postgres@localhost:54322/postgres` |
+
+### Option B: Supabase cloud
+
+1. Create a free project on [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste the whole of [`supabase/migrations/20261212000000_schema.sql`](supabase/migrations/20261212000000_schema.sql) and click **Run**.
+3. Copy `.env.example` to `.env` and fill in the values:
 
 | Variable | Where to find it |
 | --- | --- |
-| `VITE_SUPABASE_URL` | Project URL |
-| `VITE_SUPABASE_ANON_KEY` | anon / publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role / secret key (used only by the seed script) |
+| `VITE_SUPABASE_URL` | Integrations → Data API → API URL, without `/rest/v1/` (looks like `https://abcdefgh.supabase.co`) |
+| `VITE_SUPABASE_ANON_KEY` | Project Settings → API Keys → anon / publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API Keys → service_role / secret key (used only by the seed script) |
 | `VITE_OLLAMA_MODEL` | Model name, `qwen2.5:3b` by default |
 
-Never commit `.env`. It is already in `.gitignore`.
-
-### 4. Create demo accounts
+4. Create the demo accounts, get the model and start the app:
 
 ```bash
 npm run seed
-```
-
-### 5. Start the local model (optional)
-
-```bash
 ollama pull qwen2.5:3b
-```
-
-Ollama runs in the background after install. The app reaches it through the Vite dev proxy, so no extra setup is needed.
-
-### 6. Run the app
-
-```bash
 npm run dev
 ```
 
-The app opens at [http://localhost:5173](http://localhost:5173).
+Never commit `.env`. It is already in `.gitignore`.
 
 ### Scripts
 
@@ -182,6 +202,9 @@ The app opens at [http://localhost:5173](http://localhost:5173).
 | `npm test` | Runs the unit tests |
 | `npm run seed` | Creates demo accounts and sample requests |
 | `npm run evaluate` | Compares the model and the keyword fallback on 60 test cases |
+| `npm run db:start` / `db:stop` | Starts or stops the local Supabase in Docker |
+| `npm run db:reset` | Rebuilds the local database from the migrations |
+| `npm run setup:local` | Writes `.env` for the local Supabase and seeds demo data |
 
 ## Demo accounts
 
@@ -214,7 +237,7 @@ student-support-navigator/
 │   │   ├── student/     Home, Get Support, My Requests, request detail, Resources
 │   │   └── staff/       Overview, Queue, request detail
 │   └── services/        AI, keyword classifier, safety rules, triage, database calls
-├── supabase/schema.sql  Tables, Row Level Security, SQL functions, reference data
+├── supabase/          Migrations: tables, Row Level Security, SQL functions, reference data
 ├── scripts/             Seed and evaluation scripts
 ├── tests/               Unit tests and the 60-case test set
 └── docs/screenshots/
@@ -251,7 +274,7 @@ The database rules were also tested by signing in as each role and checking that
 ## Known limits
 
 - Keyword safety rules are not a clinical tool and will miss some wording.
-- Ollama has to run on the same machine as the app.
+- Ollama has to run on the same machine as the app (in Docker or installed directly).
 - University single sign-on is simulated with demo accounts.
 - The demo campus security number is a placeholder.
 
