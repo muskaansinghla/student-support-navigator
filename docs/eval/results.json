@@ -1,0 +1,196 @@
+{
+  "model": {
+    "method": "AI model (qwen2.5:3b)",
+    "cases": 60,
+    "top1Correct": 58,
+    "top1Accuracy": 0.9666666666666667,
+    "exactCorrect": 24,
+    "exactMatch": 0.4,
+    "macroF1": 0.800129384939675,
+    "perCategory": {
+      "academic": {
+        "precision": 0.75,
+        "recall": 0.8,
+        "f1": 0.7741935483870969
+      },
+      "wellbeing": {
+        "precision": 0.9333333333333333,
+        "recall": 0.9333333333333333,
+        "f1": 0.9333333333333333
+      },
+      "financial": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "personal_safety": {
+        "precision": 0.6,
+        "recall": 1,
+        "f1": 0.7499999999999999
+      },
+      "technical": {
+        "precision": 0.7692307692307693,
+        "recall": 1,
+        "f1": 0.8695652173913044
+      },
+      "other": {
+        "precision": 0.32142857142857145,
+        "recall": 0.9,
+        "f1": 0.4736842105263158
+      }
+    },
+    "confusionMatrix": [
+      [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        13,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1,
+        6
+      ]
+    ],
+    "safetyCaught": 5,
+    "safetyTotal": 5,
+    "falseAlarms": 7,
+    "normalTotal": 55,
+    "validOutputs": 60,
+    "avgMs": 903.2371333333332
+  },
+  "keywords": {
+    "method": "Keyword classifier + safety rules",
+    "cases": 60,
+    "top1Correct": 58,
+    "top1Accuracy": 0.9666666666666667,
+    "exactCorrect": 50,
+    "exactMatch": 0.8333333333333334,
+    "macroF1": 0.9180104617604617,
+    "perCategory": {
+      "academic": {
+        "precision": 0.8823529411764706,
+        "recall": 1,
+        "f1": 0.9375
+      },
+      "wellbeing": {
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "financial": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "personal_safety": {
+        "precision": 0.6923076923076923,
+        "recall": 1,
+        "f1": 0.8181818181818181
+      },
+      "technical": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "other": {
+        "precision": 0.9090909090909091,
+        "recall": 1,
+        "f1": 0.9523809523809523
+      }
+    },
+    "confusionMatrix": [
+      [
+        14,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        10,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10
+      ]
+    ],
+    "safetyCaught": 5,
+    "safetyTotal": 5,
+    "falseAlarms": 0,
+    "normalTotal": 55,
+    "validOutputs": 60,
+    "avgMs": 0.03752166666636185
+  }
+}
